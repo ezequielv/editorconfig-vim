@@ -143,6 +143,9 @@ endfunction " check_assertions
 " Preprocess option values for consumption by plugins.  {{{1
 " Modifies its argument in place.
 function! s:preprocess_values(job, opts)
+    if g:editorconfig_core_vimscript_debug
+        echom printf('s:preprocess_values(): entered. a:opts=%s', a:opts)
+    endif
 
     " Lowercase option value for certain options
     for l:name in ['end_of_line', 'indent_style', 'indent_size',
@@ -172,6 +175,10 @@ function! s:preprocess_values(job, opts)
     if has_key(a:opts, 'indent_size') && has_key(a:opts, 'tab_width') &&
                 \ get(a:opts, 'indent_size', '') ==? "tab"
         let a:opts['indent_size'] = a:opts['tab_width']
+    endif
+
+    if g:editorconfig_core_vimscript_debug
+        echom printf('s:preprocess_values(): exiting. a:opts=%s', a:opts)
     endif
 endfunction " preprocess_values
 
