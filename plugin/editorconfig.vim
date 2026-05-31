@@ -394,11 +394,21 @@ function! s:ApplyConfig(config) abort " Set the buffer options {{{1
         " value
         if a:config["indent_size"] == "tab"
             let &l:shiftwidth = &l:tabstop
+            " orig: let &l:softtabstop = &l:shiftwidth
+            "+? prev: v1: \ ( s:IsRuleActive('indent_style', a:config)
+            "+? prev: v1: \   && (! &l:expandtab)
+            "+? prev: v1: \ )
+            "+? let &l:softtabstop =
+            "+?             \ &expandtab ? &l:shiftwidth : 0
             let &l:softtabstop = &l:shiftwidth
         else
             let l:indent_size = str2nr(a:config["indent_size"])
             if l:indent_size > 0
                 let &l:shiftwidth = l:indent_size
+                " orig: let &l:softtabstop = &l:shiftwidth
+                "? ... let &l:softtabstop =
+                "? ...             \ (&expandtab || &l:shiftwidth == l:indent_size)
+                "? ...             \ ? &l:shiftwidth : 0
                 let &l:softtabstop = &l:shiftwidth
             endif
         endif
