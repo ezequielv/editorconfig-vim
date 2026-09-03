@@ -232,7 +232,7 @@ function! s:UseConfigFiles(from_autocmd) abort " Apply config to the current buf
         endif
     endif
 
-    if getbufvar(l:bufnr, 'EditorConfig_disable', 0)
+    if str2nr(getbufvar(l:bufnr, 'EditorConfig_disable'))
         if g:EditorConfig_verbose
             echo 'EditorConfig disabled --- skipping buffer "' . l:buffer_name . '"'
         endif
