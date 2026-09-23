@@ -435,7 +435,14 @@ function! s:SetCharset(bufnr, charset) abort " apply config['charset']
     endif
 endfunction
 
+function! s:UpdateConfig(bufnr, config) abort
+    if has_key(a:config, '#src#') | return | endif
+    let a:config['#src#'] = { 'bufnr': a:bufnr }
+endfunction
+
 function! s:ApplyConfig(bufnr, config) abort
+    call s:UpdateConfig(a:bufnr, a:config)
+
     if g:EditorConfig_verbose
         echo 'Options: ' . string(a:config)
     endif
