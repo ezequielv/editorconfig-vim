@@ -52,7 +52,11 @@ let s:MAX_SECTION_NAME = 4096
 let s:MAX_PROPERTY_NAME = 1024
 let s:MAX_PROPERTY_VALUE = 4096
 
+let s:has_multi_byte = has('multi_byte')
+let s:has_iconv = has('iconv')
+
 lockvar s:SECTCRE s:OPTCRE s:MAX_SECTION_NAME s:MAX_PROPERTY_NAME s:MAX_PROPERTY_VALUE
+            \ s:has_multi_byte s:has_iconv
 
 " }}}2
 " === Main ============================================================== {{{1
@@ -66,13 +70,18 @@ function! editorconfig_core#ini#read_ini_file(config_filename, target_filename)
 
     try
         let l:lines = readfile(a:config_filename)
-        if &encoding !=? 'utf-8'
+        " (:h 'encoding') available only when s:has_multi_byte
+        if (!s:has_multi_byte) || (&encoding !=? 'utf-8')
             " strip BOM
             if len(l:lines) > 0 && l:lines[0][:2] ==# "\xEF\xBB\xBF"
                 let l:lines[0] = l:lines[0][3:]
             endif
-            " convert from UTF-8 to 'encoding'
-            call map(l:lines, 'iconv(v:val, "utf-8", &encoding)')
+            " convert from UTF-8 to '&encoding'
+            " NOTE: if the '+iconv' feature is not available, only conversions
+            " between 'utf-8' and 'latin1' are possible.
+            if s:has_multi_byte && (s:has_iconv || (&encoding ==? 'latin1'))
+                call map(l:lines, 'iconv(v:val, "utf-8", &encoding)')
+            endif
         endif
         let result = s:parse(a:config_filename, a:target_filename, l:lines)
     catch
