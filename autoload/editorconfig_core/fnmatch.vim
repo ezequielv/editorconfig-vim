@@ -45,7 +45,23 @@ if !exists('g:editorconfig_core_vimscript_debug')
 endif
 " }}}1
 " === Regexes =========================================================== {{{1
-let s:LEFT_BRACE = '\v[\\]@8<!\{'
+" Return a regex that, whilst not as performant, is supported by the current vim
+" build/version.
+function! s:get_regex_compat(pat) abort
+    try
+        " simple comparison -- the result is not important, but rather
+        " evaluating the expression not raising an exception.
+        if '' =~ a:pat | endif
+        return a:pat
+    catch
+        " remove the number after the '@'
+        " MAYBE: have a series of transformations done in order until an
+        " evaluation does not raise exceptions (anymore).
+        return substitute(a:pat, '\v\@\zs\d+', '', 'g')
+    endtry
+endfunction
+
+let s:LEFT_BRACE = s:get_regex_compat('\v[\\]@8<!\{')
 " 8 is an arbitrary byte-count limit to the lookbehind (micro-optimization)
 "LEFT_BRACE = re.compile(
 "    r"""
@@ -57,7 +73,7 @@ let s:LEFT_BRACE = '\v[\\]@8<!\{'
 "    """, re.VERBOSE
 ")
 
-let s:RIGHT_BRACE = '\v[\\]@8<!\}'
+let s:RIGHT_BRACE = s:get_regex_compat('\v[\\]@8<!\}')
 " 8 is an arbitrary byte-count limit to the lookbehind (micro-optimization)
 "RIGHT_BRACE = re.compile(
 "    r"""
